@@ -21,7 +21,7 @@ Notes:
 
 - The database is baked into the image from the bundled CSVs; no runtime data setup is needed.
 - Caches are in-memory only (they rebuild on restart from the embedded DB).
-- Auth is open by default: with no RapidAPI proxy secret configured, all requests are allowed (self-host mode).
+- Auth is open by default in self-host mode: with no API-proxy secret configured, all requests are allowed.
 
 A live instance runs on the maintainer's private tailnet; self-host for public access.
 
