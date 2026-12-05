@@ -1,7 +1,30 @@
 # Open-NWI API
 
-## Purporse
-An open-source API to access EPA's National Walkability Index for any address recognized by US Census Geocoding. Checkout https://opennwi.dev/ to get started!
+An open-source API to access [EPA's National Walkability Index](https://www.epa.gov/smartgrowth/smart-location-mapping#nwi) for any address recognized by US Census Geocoding, or for any US/PR zip code. Responses are available as JSON, form-encoded, or XML.
+
+## Run it yourself
+
+The repo ships a multi-stage Dockerfile that builds the API and compiles the SQLite database from the bundled CSV datasets (`src/NWI.csv`, derived from EPA's Smart Location Database v3, and `src/Zip_To_CBSA.csv`) at **image-build time**. Note the build context is `src/`:
+
+```
+docker build -t opennwi src/
+docker run -d -p 8090:8090 opennwi
+```
+
+Then hit:
+
+```
+http://localhost:8090/scores/?zipcode=20050
+```
+
+Notes:
+
+- The database is baked into the image from the bundled CSVs; no runtime data setup is needed.
+- Caches are in-memory only (they rebuild on restart from the embedded DB).
+- Auth is open by default: with no RapidAPI proxy secret configured, all requests are allowed (self-host mode).
+
+A live instance runs on the maintainer's private tailnet; self-host for public access.
+
 ## Usage
 ### Input
 ```
@@ -99,3 +122,8 @@ Where **nwi** is the total score of walkability for the given area. Scores range
     format:"json"
   }
 ]
+```
+
+## Known issues
+- `transitScore` and `bikeScore` fields are present in responses but currently always 0: the regional datasets needed to compute them are not bundled in the image. Only the walkability `nwi` score is supported.
+- On address queries, if the Census geocoder is slow or unreachable, the request may return a 404 after a 30-second timeout.
