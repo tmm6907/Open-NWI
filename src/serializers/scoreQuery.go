@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"time"
 )
 
 type ScoreQuery struct {
@@ -18,7 +19,7 @@ type ScoreQuery struct {
 func (q *ScoreQuery) GetGeoid() (string, error) {
 	var geoidResults GeoCodingResult
 	url := "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress?address=" + q.getEncodedAddress() + "&benchmark=2020&vintage=Census2010_Census2020&format=json"
-	client := &http.Client{}
+	client := &http.Client{Timeout: 30 * time.Second}
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		return "", err

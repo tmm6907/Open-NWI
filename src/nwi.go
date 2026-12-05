@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"nwi.io/nwi/api"
@@ -43,11 +44,21 @@ func handleFileError(err error, file string) {
 }
 func main() {
 	flags := ACTIVATE_RELEASE_MODE
+	if v := os.Getenv("NWI_FLAGS"); v != "" {
+		if parsed, err := strconv.Atoi(v); err == nil {
+			flags = parsed
+		}
+	}
 	path := "opennwi.db"
+	if v := os.Getenv("DB_PATH"); v != "" {
+		path = v
+	}
 	router := gin.Default()
 	if flags&ACTIVATE_RELEASE_MODE != 0 {
 		gin.SetMode(gin.ReleaseMode)
-		path = "/home/nwi/go/go-web/opennwi.db"
+		if os.Getenv("DB_PATH") == "" {
+			path = "/home/nwi/go/go-web/opennwi.db"
+		}
 	}
 	port := os.Getenv("INTERNAL_PORT")
 	if port == "" {
@@ -129,6 +140,10 @@ func main() {
 
 	if flags&CREATE_CBSA_DATAFRAME != 0 {
 		db.WriteToCBSADataframe(gormDB)
+	}
+	if os.Getenv("DATA_ONLY") == "1" {
+		// Data-build mode: populate the database from CSVs and exit.
+		return
 	}
 	api.RegisterRoutes(router, gormDB)
 	router.GET("/", func(c *gin.Context) {

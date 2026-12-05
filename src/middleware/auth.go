@@ -10,6 +10,11 @@ import (
 func AuthenticateRequest() gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		secretKey := os.Getenv("X_RAPIDAPI_PROXY_SECRET")
+		if secretKey == "" {
+			// No RapidAPI secret configured: self-hosted mode, allow all requests.
+			ctx.Next()
+			return
+		}
 		secret := ctx.GetHeader("X-RapidAPI-Proxy-Secret")
 		if secret == "" {
 			ctx.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "API key missing secret key"})
